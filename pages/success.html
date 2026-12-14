@@ -100,8 +100,9 @@
     <div class="container">
         <!-- ===== main: התוכן המרכזי של הדף, מחולק ל-section ===== -->
         <main>
-            <!-- דף סיום פעולת הטופס ("דמוי שרת"): לכאן מגיעים אחרי שליחת הטופס (action="success.html").
-                 הפרטים שנשלחו מופיעים בשורת הכתובת, אחרי סימן השאלה -->
+            <!-- דף סיום פעולת הטופס: לכאן מגיעים אחרי שליחת הטופס.
+                 הטופס נשלח ל-FormSubmit, שם שולחים את הפרטים במייל, ואז מחזירים את המזמין לכאן
+                 (לפי השדה הנסתר _next בטופס שבדף order.html) -->
             <section class="done">
                 <!-- המדבקה "קופצת" פנימה כשהדף נטען: אנימציה pop-in ב-success.css -->
                 <img src="../assets/images/stickers/reading-girl.webp" alt="" class="sticker done-sticker" width="491" height="520">

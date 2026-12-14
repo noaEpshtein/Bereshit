@@ -102,14 +102,38 @@
                 <p>רוצים ציור, איור או קומיקס משלכם? מלאו את הפרטים ונחזור אליכם עם הצעה. שדות עם <span class="req"></span> הם שדות חובה.</p>
 
                 <!-- ===== הטופס =====
-                     action: לאן נשלחים הפרטים (כאן — לדף הסיום, במקום שרת אמיתי).
-                     method="get": הפרטים עוברים בכתובת של דף הסיום, אחרי סימן השאלה
-                     (למשל success.html?fullname=...&email=...). אפשר לראות אותם בשורת הכתובת.
+                     action: לאן נשלחים הפרטים. אתר ב-GitHub Pages הוא אתר "סטטי" - אין לו שרת
+                     שיכול לשלוח מייל. לכן הפרטים נשלחים לשירות חינמי בשם FormSubmit (formsubmit.co),
+                     והוא שולח אותם במייל לכתובת שכתובה בסוף ה-action. בלי JavaScript ובלי שרת משלנו.
+                     method="post": הפרטים נשלחים "בתוך" הבקשה ולא בשורת הכתובת (כמו ב-get),
+                     ולכן הם לא נחשפים בכתובת, ואפשר לשלוח גם קובץ.
+                     enctype="multipart/form-data": צורת אריזה שמאפשרת לצרף קובץ (תמונת ההשראה).
+                     בלעדיה נשלח רק שם הקובץ, בלי התמונה עצמה.
                      הדפדפן בודק את כל בדיקות התקינות (required, pattern, min, max...) לפני השליחה,
                      ואם משהו לא תקין - הוא לא שולח ומציג הודעה ליד השדה.
                      ב-CSS הטופס הוא flex עם גלישה: כל fieldset תופס חצי שורה, ובטלפון שורה שלמה.
-                     name: כל שדה צריך name - זה השם שתחתיו הערך נשלח. שדה בלי name לא נשלח בכלל -->
-                <form class="order-form" action="success.html" method="get">
+                     name: כל שדה צריך name - זה השם שתחתיו הערך נשלח. שדה בלי name לא נשלח בכלל.
+                     השמות כתובים בעברית, כי הם מה שיופיע במייל ליד כל ערך (למשל "שם מלא: ישראלה") -->
+                <form class="order-form" action="https://formsubmit.co/n0583200503@gmail.com" method="post" enctype="multipart/form-data">
+
+                    <!-- ===== שדות נסתרים: הגדרות למייל =====
+                         type="hidden": שדה שלא רואים בדף, אבל נשלח עם הטופס.
+                         FormSubmit מזהה שמות שמתחילים בקו תחתון (_) כהוראות, ולא כחלק מההזמנה:
+                         _subject  - נושא המייל שיגיע.
+                         _next     - לאן להעביר את המזמין אחרי השליחה: לדף הסיום שלנו.
+                                     חייבת להיות כתובת מלאה (עם https://), כי הדפדפן חוזר מאתר אחר.
+                         _template - "table": הפרטים יגיעו במייל כטבלה מסודרת.
+                         _captcha  - false: בלי מסך "אני לא רובוט" באמצע, המזמין עובר ישר לדף הסיום. -->
+                    <input type="hidden" name="_subject" value="הזמנת ציור חדשה מהאתר בראשית">
+                    <input type="hidden" name="_next" value="https://noaepshtein.github.io/Bereshit/pages/success.html">
+                    <input type="hidden" name="_template" value="table">
+                    <input type="hidden" name="_captcha" value="false">
+
+                    <!-- מלכודת לרובוטים (honeypot): שדה טקסט שמוסתר מבני אדם (class="honey", display: none ב-order.css).
+                         אדם לא רואה אותו ולא ממלא, אבל רובוט שממלא כל שדה כן ממלא אותו -
+                         ואז FormSubmit מבין שזה ספאם ולא שולח את המייל.
+                         tabindex="-1": מקש Tab מדלג עליו. autocomplete="off": הדפדפן לא ממלא אותו אוטומטית -->
+                    <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 
                     <!-- ===== 1. פרטים אישיים =====
                          fieldset: מקבץ שדות שקשורים זה לזה. legend: הכותרת של הקבוצה -->
@@ -132,7 +156,7 @@
                                  title: ההסבר שמופיע בהודעת השגיאה כשה-pattern לא מתאים.
                                  placeholder: טקסט אפור לדוגמה שנעלם כשמתחילים להקליד.
                                  autocomplete="name": הדפדפן יכול להציע את השם השמור -->
-                            <input type="text" id="fullname" name="fullname" required
+                            <input type="text" id="fullname" name="שם מלא" required
                                    minlength="2" maxlength="40"
                                    pattern="[א-תa-zA-Z][א-תa-zA-Z '\-]{1,39}"
                                    title="אותיות בעברית או באנגלית (מותר רווח, מקף וגרש), לפחות 2 אותיות"
@@ -147,7 +171,9 @@
                                    @       - סימן @
                                    [^@\s]+ - שם השרת (gmail)
                                    \.      - נקודה (הלוכסן אומר "נקודה ממש", לא "כל תו")
-                                   [^@\s]+ - הסיומת (com) -->
+                                   [^@\s]+ - הסיומת (com)
+                                 name="email" נשאר באנגלית בכוונה: FormSubmit מזהה שדה בשם הזה,
+                                 וכשלוחצים "השב" על המייל שמגיע - התשובה הולכת ישר למזמין -->
                             <input type="email" id="email" name="email" required
                                    pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
                                    title="כתובת אימייל מלאה, למשל name@example.com"
@@ -163,7 +189,7 @@
                                    -?      - מקף, אבל סימן השאלה אומר שהוא לא חובה
                                    [0-9]{7} - בדיוק 7 ספרות
                                  כך 050-1234567 ו-0501234567 עוברים, ו-02-1234567 לא -->
-                            <input type="tel" id="phone" name="phone" required
+                            <input type="tel" id="phone" name="טלפון" required
                                    pattern="05[0-9]-?[0-9]{7}"
                                    title="מספר נייד ישראלי, למשל 050-1234567"
                                    placeholder="050-1234567" autocomplete="tel">
@@ -174,7 +200,7 @@
                             <!-- list="cities" מחבר את השדה ל-datalist עם id="cities" (מתחת לשדה):
                                  רשימת הצעות שמופיעה בזמן ההקלדה. אפשר לבחור מהרשימה או לכתוב עיר אחרת.
                                  שדה לא חובה (אין required): ה-pattern נבדק רק אם כתבו משהו -->
-                            <input type="text" id="city" name="city" list="cities"
+                            <input type="text" id="city" name="עיר" list="cities"
                                    pattern="[א-תa-zA-Z '\-]{2,30}"
                                    title="שם עיר באותיות בלבד"
                                    placeholder="התחילו להקליד...">
@@ -241,22 +267,22 @@
                         <div class="field">
                             <label for="type" class="req">סוג הציור</label>
                             <!-- select: רשימה נפתחת. כל option הוא בחירה אחת.
-                                 value: הערך שנשלח (באנגלית), והטקסט בין התגיות הוא מה שרואים.
+                                 value: הערך שנשלח (ויופיע במייל), והטקסט בין התגיות הוא מה שרואים.
                                  לאפשרות הראשונה יש value="" (ריק), ולכן עם required
                                  אי אפשר לשלוח בלי לבחור משהו אחר -->
-                            <select id="type" name="type" required>
+                            <select id="type" name="סוג הציור" required>
                                 <option value="">— בחרו —</option>
-                                <option value="portrait">דיוקן</option>
-                                <option value="character">איור דמות</option>
-                                <option value="family">ציור משפחתי</option>
-                                <option value="comic">קומיקס אישי</option>
-                                <option value="stickers">סט מדבקות</option>
-                                <option value="other">אחר</option>
+                                <option value="דיוקן">דיוקן</option>
+                                <option value="איור דמות">איור דמות</option>
+                                <option value="ציור משפחתי">ציור משפחתי</option>
+                                <option value="קומיקס אישי">קומיקס אישי</option>
+                                <option value="סט מדבקות">סט מדבקות</option>
+                                <option value="אחר">אחר</option>
                             </select>
                         </div>
 
                         <!-- כפתורי רדיו: בחירה אחת בלבד מתוך כמה.
-                             כל הכפתורים באותה קבוצה מקבלים אותו name="style", ולכן בחירה באחד מבטלת את האחר.
+                             כל הכפתורים באותה קבוצה מקבלים אותו name="סגנון", ולכן בחירה באחד מבטלת את האחר.
                              מספיק required על אחד מהם כדי שהקבוצה כולה תהיה חובה.
                              כאן ה-input נמצא בתוך ה-label, ולכן לא צריך for ו-id:
                              לחיצה על הטקסט בוחרת את הכפתור.
@@ -268,13 +294,13 @@
                         <fieldset class="field group">
                             <legend class="field-title req">סגנון</legend>
                             <div class="choices">
-                                <label><input type="radio" name="style" value="ink" required> קו דיו שחור-לבן</label>
-                                <label><input type="radio" name="style" value="color"> צבעוני</label>
-                                <label><input type="radio" name="style" value="sketch"> סקיצה בעיפרון</label>
+                                <label><input type="radio" name="סגנון" value="קו דיו שחור-לבן" required> קו דיו שחור-לבן</label>
+                                <label><input type="radio" name="סגנון" value="צבעוני"> צבעוני</label>
+                                <label><input type="radio" name="סגנון" value="סקיצה בעיפרון"> סקיצה בעיפרון</label>
                             </div>
                         </fieldset>
 
-                        <!-- פלטת צבעים מועדפת: עוד קבוצת כפתורי רדיו (name="palette"), בחירה אחת בלבד,
+                        <!-- פלטת צבעים מועדפת: עוד קבוצת כפתורי רדיו (name="פלטת צבעים"), בחירה אחת בלבד,
                              גם היא fieldset פנימי עם legend.
                              לא חובה (אין required): אפשר לא לבחור, ואז נבחר בעצמנו.
                              כל אפשרות היא label עם class="palette", ובתוכו:
@@ -286,27 +312,27 @@
                         <fieldset class="field group">
                             <legend class="field-title">פלטת צבעים מועדפת</legend>
                             <div class="palettes">
-                                <label class="palette"><input type="radio" name="palette" value="pastel"> <span class="swatch pastel"></span> פסטל</label>
-                                <label class="palette"><input type="radio" name="palette" value="warm"> <span class="swatch warm"></span> חמים</label>
-                                <label class="palette"><input type="radio" name="palette" value="cool"> <span class="swatch cool"></span> קרירים</label>
-                                <label class="palette"><input type="radio" name="palette" value="nature"> <span class="swatch nature"></span> טבע</label>
-                                <label class="palette"><input type="radio" name="palette" value="mono"> <span class="swatch mono"></span> שחור-לבן</label>
-                                <label class="palette"><input type="radio" name="palette" value="custom"> <span class="swatch custom"></span> אחר...</label>
+                                <label class="palette"><input type="radio" name="פלטת צבעים" value="פסטל"> <span class="swatch pastel"></span> פסטל</label>
+                                <label class="palette"><input type="radio" name="פלטת צבעים" value="חמים"> <span class="swatch warm"></span> חמים</label>
+                                <label class="palette"><input type="radio" name="פלטת צבעים" value="קרירים"> <span class="swatch cool"></span> קרירים</label>
+                                <label class="palette"><input type="radio" name="פלטת צבעים" value="טבע"> <span class="swatch nature"></span> טבע</label>
+                                <label class="palette"><input type="radio" name="פלטת צבעים" value="שחור-לבן"> <span class="swatch mono"></span> שחור-לבן</label>
+                                <label class="palette"><input type="radio" name="פלטת צבעים" value="צבעים משלי"> <span class="swatch custom"></span> אחר...</label>
                             </div>
 
                             <!-- בחירת 4 צבעים משלכם: מופיע רק כשבוחרים "אחר...".
                                  בלי JavaScript: ה-CSS מסתיר את ה-div הזה (display: none), ומציג אותו
-                                 בעזרת הסלקטור :has() כשכפתור הרדיו value="custom" מסומן (ראו order.css).
+                                 בעזרת הסלקטור :has() כשכפתור הרדיו value="צבעים משלי" מסומן (ראו order.css).
                                  type="color": פותח בוחר צבעים. value: הצבע ההתחלתי, בקוד הקסדצימלי.
                                  כל input עטוף ב-label עם מספר, כדי שיהיה ברור איזה צבע זה.
                                  role="group" + aria-label: אומר לקורא מסך שארבעת השדות הם קבוצה אחת,
                                  ונותן לקבוצה שם (כמו legend, בלי לשנות את העיצוב של השורה) -->
                             <div class="custom-colors" role="group" aria-label="4 צבעים לבחירה חופשית">
                                 <span class="hint">בחרו 4 צבעים:</span>
-                                <label class="color-pick">1 <input type="color" name="color1" value="#ffd6e0"></label>
-                                <label class="color-pick">2 <input type="color" name="color2" value="#fff1b8"></label>
-                                <label class="color-pick">3 <input type="color" name="color3" value="#c9f0e1"></label>
-                                <label class="color-pick">4 <input type="color" name="color4" value="#cfe3ff"></label>
+                                <label class="color-pick">1 <input type="color" name="צבע 1" value="#ffd6e0"></label>
+                                <label class="color-pick">2 <input type="color" name="צבע 2" value="#fff1b8"></label>
+                                <label class="color-pick">3 <input type="color" name="צבע 3" value="#c9f0e1"></label>
+                                <label class="color-pick">4 <input type="color" name="צבע 4" value="#cfe3ff"></label>
                             </div>
                         </fieldset>
                     </fieldset>
@@ -315,13 +341,13 @@
                     <fieldset>
                         <legend>פרטי ההזמנה</legend>
 
-                        <!-- עוד קבוצת רדיו, עם name="size", ב-fieldset פנימי עם legend -->
+                        <!-- עוד קבוצת רדיו, עם name="גודל", ב-fieldset פנימי עם legend -->
                         <fieldset class="field group">
                             <legend class="field-title req">גודל</legend>
                             <div class="choices">
-                                <label><input type="radio" name="size" value="digital" required> קובץ דיגיטלי</label>
-                                <label><input type="radio" name="size" value="a4"> הדפסה A4</label>
-                                <label><input type="radio" name="size" value="a3"> הדפסה A3</label>
+                                <label><input type="radio" name="גודל" value="קובץ דיגיטלי" required> קובץ דיגיטלי</label>
+                                <label><input type="radio" name="גודל" value="הדפסה A4"> הדפסה A4</label>
+                                <label><input type="radio" name="גודל" value="הדפסה A3"> הדפסה A3</label>
                             </div>
                         </fieldset>
 
@@ -330,7 +356,7 @@
                             <!-- type="date": פותח לוח שנה לבחירת תאריך.
                                  min ו-max: התאריך המוקדם והמאוחר ביותר שמותר (בפורמט שנה-חודש-יום).
                                  הם תאריכים קבועים: ב-HTML בלבד אי אפשר לחשב "שבועיים מהיום" -->
-                            <input type="date" id="date" name="date" required min="2026-11-15" max="2027-12-31">
+                            <input type="date" id="date" name="תאריך" required min="2026-11-15" max="2027-12-31">
 
                         </div>
 
@@ -339,7 +365,7 @@
                             <!-- type="range": מחוון (סליידר). min / max: הקצוות (1 עד 5), value: המיקום ההתחלתי (באמצע).
                                  div.range-labels: הכיתובים מתחת למחוון. ב-CSS הוא flex עם space-between,
                                  ולכן "פשוט" נדחף לקצה אחד ו"מפורט מאוד" לקצה השני -->
-                            <input type="range" id="detail" name="detail" min="1" max="5" value="3">
+                            <input type="range" id="detail" name="רמת פירוט (1-5)" min="1" max="5" value="3">
                             <div class="range-labels"><span>פשוט</span><span>מפורט מאוד</span></div>
                         </div>
                     </fieldset>
@@ -352,14 +378,15 @@
                             <label for="reference">תמונת השראה</label>
                             <!-- type="file": כפתור לבחירת קובץ מהמחשב.
                                  accept="image/*": חלון הבחירה מציג רק קבצי תמונה (כל סוג תמונה).
-                                 הערה: עם method="get" נשלח רק שם הקובץ, לא הקובץ עצמו. מספיק לטופס דמוי שרת -->
-                            <input type="file" id="reference" name="reference" accept="image/*">
+                                 בזכות method="post" ו-enctype="multipart/form-data" בתגית form,
+                                 התמונה עצמה מצורפת למייל (ולא רק שם הקובץ). -->
+                            <input type="file" id="reference" name="תמונת השראה" accept="image/*">
                         </div>
 
                         <div class="field">
                             <label for="notes">ספרו לנו על הציור</label>
                             <!-- textarea: שדה טקסט של כמה שורות. maxlength: אי אפשר להקליד יותר מ-500 תווים -->
-                            <textarea id="notes" name="notes" maxlength="500"
+                            <textarea id="notes" name="על הציור" maxlength="500"
                                       placeholder="מי בציור, מה הם עושים, אווירה, צבעים..."></textarea>
                             <span class="hint">עד 500 תווים</span>
                         </div>
@@ -369,7 +396,7 @@
                          תיבת סימון (checkbox) עם required: אי אפשר לשלוח בלי לסמן אותה.
                          class="wide": ב-CSS השורה הזו תופסת את כל הרוחב (flex-basis: 100%) -->
                     <div class="field wide">
-                        <label><input type="checkbox" name="agree" required> <span class="req">קראתי ואני מאשר/ת שאין בשליחת הטופס כל התחייבות לביצוע העבודה</span></label>
+                        <label><input type="checkbox" name="אישור תנאים" value="כן" required> <span class="req">קראתי ואני מאשר/ת שאין בשליחת הטופס כל התחייבות לביצוע העבודה</span></label>
                     </div>
 
                     <!-- ===== כפתורים: שליחה ואיפוס =====

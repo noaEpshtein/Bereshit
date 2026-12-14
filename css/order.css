@@ -227,9 +227,9 @@
 }
 
 /* ...ומופיעים רק כשבוחרים "אחר...".
-   .field:has(input[value="custom"]:checked) - ה-div.field שיש בתוכו כפתור רדיו מסומן
-   עם value="custom". כשזה קורה, .custom-colors שבתוכו הופך ל-flex (גלוי) */
-.field:has(input[value="custom"]:checked) .custom-colors {
+   .field:has(input[value="צבעים משלי"]:checked) - ה-div.field שיש בתוכו כפתור רדיו מסומן
+   עם value="צבעים משלי". כשזה קורה, .custom-colors שבתוכו הופך ל-flex (גלוי) */
+.field:has(input[value="צבעים משלי"]:checked) .custom-colors {
     display: flex;
 }
 
@@ -300,4 +300,12 @@
         flex-basis: 100%;   /* בטלפון: כל חלק בשורה משלו */
         padding: 14px 14px 18px;
     }
+}
+
+/* ===== מלכודת הרובוטים (honeypot) =====
+   הסלקטור: .honey - סלקטור מחלקה: כל אלמנט עם class="honey" (השדה הנסתר _honey בטופס).
+   display: none - השדה לא מוצג בכלל, ולכן אדם לא ימלא אותו. רק רובוט שממלא כל שדה בקוד ימלא,
+   ואז FormSubmit יזהה שזה ספאם */
+.honey {
+    display: none;
 }
