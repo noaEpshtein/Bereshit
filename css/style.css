@@ -769,3 +769,19 @@ footer a:hover {
         margin-top: 0;
     }
 }
+
+/* ===================================================================
+   תוספות בשביל ה-JavaScript (js/lightbox.js ו-js/gallery.js)
+   =================================================================== */
+
+/* הסלקטור: .product[hidden] - כרטיס שהסינון של הגלריה הסתיר (gallery.js מוסיף לו hidden).
+   צריך את הכלל הזה כי .product מוגדר כ-display: flex, וזה "מנצח" את ההסתרה הרגילה של hidden */
+.product[hidden] {
+    display: none;
+}
+
+/* הסלקטור: html.lb-open - תגית html כשיש לה המחלקה lb-open (lightbox.js מוסיף אותה כשחלון פתוח).
+   overflow: hidden - הדף שמאחורי החלון לא נגלל, גם לא עם גלגלת העכבר או באצבע */
+html.lb-open {
+    overflow: hidden;
+}

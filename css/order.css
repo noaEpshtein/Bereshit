@@ -309,3 +309,105 @@
 .honey {
     display: none;
 }
+
+/* ===================================================================
+   תוספות בשביל order.js (ה-JavaScript של הדף)
+   =================================================================== */
+
+/* ----- מונה התווים -----
+   הסלקטור: .counter.near-limit - שתי מחלקות צמודות בלי רווח: אלמנט שיש לו את שתיהן.
+   order.js מוסיף near-limit כשנשארו פחות מ-50 תווים, והמונה נצבע בצבע ההדגשה */
+.counter.near-limit {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+/* ----- תצוגה מקדימה של תמונת ההשראה -----
+   הסלקטור: .preview - המסגרת שמופיעה אחרי שבוחרים תמונה.
+   flex בשורה: תמונה קטנה, שם הקובץ, וכפתור ההסרה. align-items: center - כולם באמצע הגובה */
+.preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 8px;
+    background-color: var(--white);
+    border: var(--thin);
+    border-radius: var(--hand-2);
+}
+
+/* הסלקטור: .preview[hidden] - סלקטור מאפיין: .preview שיש לו את המאפיין hidden.
+   צריך אותו כי display: flex שלמעלה "מנצח" את ההסתרה הרגילה של hidden */
+.preview[hidden] {
+    display: none;
+}
+
+/* הסלקטור: .preview img - תמונה בתוך .preview.
+   object-fit: cover - התמונה ממלאת את הריבוע בלי להימתח (חותכת את מה שעודף) */
+.preview img {
+    width: 70px;
+    height: 70px;
+    object-fit: cover;
+    border: var(--thin);
+    border-radius: 6px;
+}
+
+/* הסלקטור: .preview-name - שם הקובץ. flex: 1 - תופס את כל המקום הפנוי, ודוחף את הכפתור לקצה.
+   overflow-wrap: anywhere - שם קובץ ארוך בלי רווחים נשבר לשורות ולא יוצא מהמסגרת */
+.preview-name {
+    flex: 1;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+/* הסלקטור: .preview-remove - כפתור ההסרה. קטן ופשוט יותר מ-.btn הגדול */
+.preview-remove {
+    padding: 4px 12px;
+    font-family: var(--font-text);
+    font-size: 0.9rem;
+    color: var(--ink);
+    background-color: var(--pink);
+    border: var(--thin);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.preview-remove:hover {
+    background-color: var(--yellow);
+}
+
+/* ----- כפתור השליחה בזמן שליחה -----
+   הסלקטור: .btn:disabled - כפתור עם המאפיין disabled (order.js מוסיף אותו בזמן השליחה).
+   cursor: wait - סמן של "המתנה". opacity - קצת שקוף, כדי שייראה לא פעיל */
+.btn:disabled {
+    cursor: wait;
+    opacity: 0.6;
+    transform: none;
+    box-shadow: var(--shadow);
+}
+
+/* ----- הודעת מצב מתחת לכפתורים -----
+   הסלקטור: .form-status - הפסקה שבה order.js כותב אם השליחה נכשלה.
+   flex-basis: 100% - בטופס (שהוא flex עם גלישה) ההודעה תופסת שורה שלמה */
+.form-status {
+    flex-basis: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 12px 16px;
+    font-weight: 500;
+    background-color: var(--yellow);
+    border: var(--thin);
+    border-radius: var(--hand-2);
+}
+
+/* הסלקטור: .form-status:empty - כשאין בה טקסט בכלל, היא לא מוצגת */
+.form-status:empty {
+    display: none;
+}
+
+/* הסלקטור: .form-status[data-type="error"] - סלקטור מאפיין: ההודעה כש-order.js סימן אותה
+   כשגיאה (data-type="error"). רקע ורוד ומסגרת בצבע ההדגשה */
+.form-status[data-type="error"] {
+    background-color: var(--pink);
+    border-color: var(--accent);
+}

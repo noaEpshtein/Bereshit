@@ -98,3 +98,74 @@
         padding-right: 42px;
     }
 }
+
+/* ===================================================================
+   סיכום ההזמנה (ממלא אותו success.js)
+   =================================================================== */
+
+/* הסלקטור: .summary - הקופסה של "מה הזמנתם". מרוכזת (margin אוטומטי), ברוחב מוגבל.
+   text-align: right - בתוך הקופסה הטקסט מיושר לימין, למרות שכל הדף ממורכז */
+.summary {
+    max-width: 480px;
+    margin: 0 auto 30px;
+    padding: 16px 20px;
+    text-align: right;
+    background-color: var(--white);
+    border: var(--line);
+    border-radius: var(--hand);
+    box-shadow: var(--shadow);
+}
+
+/* הסלקטור: .summary dl - רשימת ההגדרות. display: flex עם גלישה:
+   כל dt תופס 40% מהשורה, וה-dd שאחריו את ה-60% הנותרים, כך שנוצרות "עמודות" */
+.summary dl {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+}
+
+/* הסלקטור: .summary dt, .summary dd - פסיק בין סלקטורים: אותו עיצוב לשניהם.
+   קו דק ומקווקו בין שורה לשורה */
+.summary dt,
+.summary dd {
+    margin: 0;
+    padding: 6px 0;
+    border-bottom: 1px dashed #cfc8bb;
+}
+
+.summary dt {
+    flex-basis: 40%;
+    font-weight: 700;
+}
+
+/* overflow-wrap: anywhere - טקסט ארוך בלי רווחים (כמו כתובת מייל) נשבר ולא יוצא מהקופסה */
+.summary dd {
+    flex-basis: 60%;
+    overflow-wrap: anywhere;
+}
+
+/* הסלקטור: .color-dot - ריבוע צבע קטן ליד "צבעים משלי".
+   display: inline-block - יושב בתוך השורה, אבל אפשר לתת לו רוחב וגובה.
+   vertical-align: middle - מיושר לאמצע גובה הטקסט */
+.color-dot {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin-inline-start: 6px;
+    vertical-align: middle;
+    border: var(--thin);
+    border-radius: 4px;
+}
+
+/* בטלפון: כל כותרת בשורה משלה, והערך מתחתיה */
+@media (max-width: 480px) {
+    .summary dt,
+    .summary dd {
+        flex-basis: 100%;
+    }
+
+    .summary dt {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+}

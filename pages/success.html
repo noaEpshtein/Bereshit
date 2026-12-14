@@ -26,6 +26,9 @@
 
     <!-- עיצובים ששייכים רק לדף הזה. נטען אחרי style.css, ולכן יכול לדרוס כללים משותפים -->
     <link rel="stylesheet" href="../css/success.css">
+
+    <!-- מציג את סיכום ההזמנה ששמר order.js. defer: רץ אחרי שכל ה-HTML נקרא -->
+    <script src="../js/success.js" defer></script>
 </head>
 <body>
     <!-- פילטר SVG לשם האתר: קו מתאר "חי" ורועד כמו דיו, וצל מודפס.
@@ -108,6 +111,14 @@
                 <img src="../assets/images/stickers/reading-girl.webp" alt="" class="sticker done-sticker" width="491" height="520">
                 <h1>ההזמנה התקבלה בהצלחה!</h1>
                 <p>תודה! פרטי ההזמנה נקלטו, ונחזור אליכם תוך שלושה ימי עבודה עם סקיצה ראשונה והצעת מחיר.</p>
+
+                <!-- ===== סיכום ההזמנה =====
+                     מוסתר (hidden), ו-success.js מגלה אותו וממלא אותו כשיש פרטים שמורים מהטופס.
+                     dl: "רשימת הגדרות" - זוגות של dt (כותרת, למשל "סוג הציור") ו-dd (ערך, למשל "דיוקן") -->
+                <section class="summary" hidden>
+                    <h2>מה הזמנתם</h2>
+                    <dl></dl>
+                </section>
 
                 <h2>מה קורה עכשיו?</h2>
                 <!-- ol: רשימה ממוספרת (ordered list), כי לשלבים יש סדר.

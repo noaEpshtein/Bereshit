@@ -119,3 +119,63 @@ aside li::marker {
         rotate: 0deg;
     }
 }
+
+/* ===================================================================
+   סינון הגלריה (הכפתורים נבנים ב-js/gallery.js)
+   =================================================================== */
+
+/* הסלקטור: .filters - האזור שמעל רשת הציורים. flex בעמודה: קבוצה מתחת לקבוצה */
+.filters {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+/* הסלקטור: .filter-group - שורה אחת: הכותרת ("סוג:") והכפתורים שלה. גולשת לשורה הבאה כשאין מקום */
+.filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* הסלקטור: .filter-title - המילה "סוג:" / "צבע:" בגופן הכתב-יד. min-width - שהכפתורים יתחילו באותו קו */
+.filter-title {
+    min-width: 3em;
+    font-family: var(--font-hand);
+    font-weight: 600;
+}
+
+/* הסלקטור: .chip - כפתור סינון אחד, בצורת "גלולה" (border-radius גדול) */
+.chip {
+    padding: 5px 14px;
+    font-family: var(--font-text);
+    font-size: 0.95rem;
+    color: var(--ink);
+    background-color: var(--white);
+    border: var(--thin);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.chip:hover {
+    background-color: var(--yellow);
+    transform: translateY(-2px);
+}
+
+/* הסלקטור: .chip[aria-pressed="true"] - סלקטור מאפיין: הכפתור הנבחר בקבוצה.
+   אותו מאפיין שאומר לקורא מסך "נלחץ" קובע גם את הצבע, כך שהשניים תמיד מתאימים */
+.chip[aria-pressed="true"] {
+    background-color: var(--pink);
+    font-weight: 700;
+    box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* הסלקטור: .filter-status - "מוצגים 5 מתוך 17 ציורים" */
+.filter-status {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #6b665e;
+}

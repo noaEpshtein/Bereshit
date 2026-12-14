@@ -22,6 +22,11 @@
     
     <!-- עיצובים ששייכים רק לדף הזה. נטען אחרי style.css, ולכן יכול לדרוס כללים משותפים -->
     <link rel="stylesheet" href="../css/order.css">
+
+    <!-- ה-JavaScript של הדף: תאריך שמתעדכן, מונה תווים, תצוגה מקדימה ושליחה ברקע.
+         defer: הקובץ יורד במקביל לדף, ורץ רק אחרי שכל ה-HTML נקרא.
+         הטופס עובד גם בלי הקובץ הזה (שליחה רגילה), הוא רק משפר אותו -->
+    <script src="../js/order.js" defer></script>
 </head>
 <body>
     <!-- פילטר SVG לשם האתר: קו מתאר "חי" ורועד כמו דיו, וצל מודפס.
@@ -355,8 +360,11 @@
                             <label for="date" class="req">מתי צריך את הציור?</label>
                             <!-- type="date": פותח לוח שנה לבחירת תאריך.
                                  min ו-max: התאריך המוקדם והמאוחר ביותר שמותר (בפורמט שנה-חודש-יום).
-                                 הם תאריכים קבועים: ב-HTML בלבד אי אפשר לחשב "שבועיים מהיום" -->
-                            <input type="date" id="date" name="תאריך" required min="2026-11-15" max="2027-12-31">
+                                 הערכים הכתובים כאן הם רק גיבוי למקרה שה-JavaScript לא נטען:
+                                 order.js מחליף אותם ב"שבועיים מהיום" ו"שנה מהיום", לפי התאריך של אותו יום.
+                                 span.date-hint: order.js כותב בו מאיזה תאריך אפשר לבחור -->
+                            <input type="date" id="date" name="תאריך" required min="2026-12-28" max="2027-12-31">
+                            <span class="hint date-hint">לפחות שבועיים מהיום</span>
 
                         </div>
 
@@ -381,6 +389,14 @@
                                  בזכות method="post" ו-enctype="multipart/form-data" בתגית form,
                                  התמונה עצמה מצורפת למייל (ולא רק שם הקובץ). -->
                             <input type="file" id="reference" name="תמונת השראה" accept="image/*">
+                            <!-- תצוגה מקדימה: מוסתרת (hidden) עד שבוחרים תמונה. order.js מכניס את התמונה
+                                 ל-img ואת שם הקובץ וגודלו ל-span. button type="button" - כפתור רגיל,
+                                 שלא שולח את הטופס (ברירת המחדל של button בתוך form היא submit) -->
+                            <div class="preview" hidden>
+                                <img alt="תצוגה מקדימה של תמונת ההשראה">
+                                <span class="preview-name"></span>
+                                <button type="button" class="preview-remove">הסרה</button>
+                            </div>
                         </div>
 
                         <div class="field">
@@ -388,7 +404,8 @@
                             <!-- textarea: שדה טקסט של כמה שורות. maxlength: אי אפשר להקליד יותר מ-500 תווים -->
                             <textarea id="notes" name="על הציור" maxlength="500"
                                       placeholder="מי בציור, מה הם עושים, אווירה, צבעים..."></textarea>
-                            <span class="hint">עד 500 תווים</span>
+                            <!-- counter: order.js מחליף את הטקסט במונה חי, למשל "120/500 תווים" -->
+                            <span class="hint counter">עד 500 תווים</span>
                         </div>
                     </fieldset>
 
@@ -407,6 +424,10 @@
                         <button type="submit" class="btn">שליחת ההזמנה</button>
                         <button type="reset" class="btn reset">ניקוי הטופס</button>
                     </div>
+
+                    <!-- הודעת מצב: order.js כותב כאן אם השליחה נכשלה. כשהיא ריקה היא מוסתרת (order.css).
+                         role="status": קורא מסך מקריא את ההודעה כשהיא מופיעה, בלי להזיז את הסמן -->
+                    <p class="form-status" role="status"></p>
                 </form>
             </section>
         </main>
