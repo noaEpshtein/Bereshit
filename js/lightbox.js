@@ -6,6 +6,7 @@
    3. מעבר בין ציורים בלי למלא את כפתור "חזרה" של הדפדפן בכל ציור שעברו בו.
    4. כשמסננים את הגלריה (gallery.js) - החיצים מדלגים על ציורים מוסתרים.
    5. הדף שמאחור לא נגלל כשהחלון פתוח, והפוקוס עובר לחלון ובחזרה (בשביל מקלדת וקורא מסך).
+   6. בגלריה: מונה מתחת לציור, למשל "3 מתוך 6" (סופר רק ציורים שמוצגים אחרי הסינון).
    נטען עם defer. */
 
 const boxes = document.querySelectorAll('.lightbox');
@@ -119,11 +120,36 @@ document.addEventListener('keydown', (event) => {
    preventScroll: true - העברת הפוקוס לא גוללת את הדף */
 let lastOpenId = null;
 
+/* updateCount: כותבת "3 מתוך 6" בתוך כיתוב התמונה (figcaption) של החלון הפתוח.
+   רק בדף שיש בו סינון (.filters - הגלריה). בקומיקסים יש כמה קומיקסים נפרדים,
+   ולכן שם מונה אחד לכל העמודים לא היה נכון.
+   הרשימה: כל הקישורים מהכרטיסים הגלויים, לפי הסדר. indexOf - המקום של הציור הנוכחי ברשימה */
+function updateCount(box) {
+    if (!document.querySelector('.filters')) {
+        return;
+    }
+    const visibleIds = [...document.querySelectorAll('.product:not([hidden]) a')]
+        .map((link) => link.getAttribute('href').slice(1));
+    const position = visibleIds.indexOf(box.id) + 1;
+    const caption = box.querySelector('figcaption');
+    if (!caption || position === 0) {
+        return;
+    }
+    let count = caption.querySelector('.lb-count');
+    if (!count) {
+        count = document.createElement('span');
+        count.className = 'lb-count';
+        caption.append(count);
+    }
+    count.textContent = `${position} מתוך ${visibleIds.length}`;
+}
+
 function onHashChange() {
     const box = openBox();
     document.documentElement.classList.toggle('lb-open', Boolean(box));
     if (box) {
         lastOpenId = box.id;
+        updateCount(box);
         const closeButton = box.querySelector('.lb-x');
         if (closeButton) {
             closeButton.focus({ preventScroll: true });

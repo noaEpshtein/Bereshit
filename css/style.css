@@ -785,3 +785,13 @@ footer a:hover {
 html.lb-open {
     overflow: hidden;
 }
+
+/* הסלקטור: .lb-count - המונה "3 מתוך 6" שה-JavaScript מוסיף לכיתוב התמונה בגלריה.
+   display: block - בשורה משלו, מתחת לשם הציור. קטן ואפור, כדי לא להתחרות בשם */
+.lb-count {
+    display: block;
+    font-family: var(--font-text);
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #6b665e;
+}
