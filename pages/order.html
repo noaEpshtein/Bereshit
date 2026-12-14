@@ -108,37 +108,38 @@
 
                 <!-- ===== הטופס =====
                      action: לאן נשלחים הפרטים. אתר ב-GitHub Pages הוא אתר "סטטי" - אין לו שרת
-                     שיכול לשלוח מייל. לכן הפרטים נשלחים לשירות חינמי בשם FormSubmit (formsubmit.co),
-                     והוא שולח אותם במייל לכתובת שכתובה בסוף ה-action. בלי JavaScript ובלי שרת משלנו.
+                     שיכול לשלוח מייל. לכן הפרטים נשלחים לשירות חינמי בשם Web3Forms (web3forms.com),
+                     והוא שולח אותם במייל לכתובת שנרשמה אצלו עם "מפתח הגישה" (access_key למטה).
+                     בלי JavaScript ובלי שרת משלנו. בחבילה החינמית: עד 250 הודעות בחודש.
                      method="post": הפרטים נשלחים "בתוך" הבקשה ולא בשורת הכתובת (כמו ב-get),
-                     ולכן הם לא נחשפים בכתובת, ואפשר לשלוח גם קובץ.
-                     enctype="multipart/form-data": צורת אריזה שמאפשרת לצרף קובץ (תמונת ההשראה).
-                     בלעדיה נשלח רק שם הקובץ, בלי התמונה עצמה.
+                     ולכן הם לא נחשפים בכתובת.
                      הדפדפן בודק את כל בדיקות התקינות (required, pattern, min, max...) לפני השליחה,
                      ואם משהו לא תקין - הוא לא שולח ומציג הודעה ליד השדה.
                      ב-CSS הטופס הוא flex עם גלישה: כל fieldset תופס חצי שורה, ובטלפון שורה שלמה.
                      name: כל שדה צריך name - זה השם שתחתיו הערך נשלח. שדה בלי name לא נשלח בכלל.
                      השמות כתובים בעברית, כי הם מה שיופיע במייל ליד כל ערך (למשל "שם מלא: ישראלה") -->
-                <form class="order-form" action="https://formsubmit.co/n0583200503@gmail.com" method="post" enctype="multipart/form-data">
+                <form class="order-form" action="https://api.web3forms.com/submit" method="post">
 
                     <!-- ===== שדות נסתרים: הגדרות למייל =====
                          type="hidden": שדה שלא רואים בדף, אבל נשלח עם הטופס.
-                         FormSubmit מזהה שמות שמתחילים בקו תחתון (_) כהוראות, ולא כחלק מההזמנה:
-                         _subject  - נושא המייל שיגיע.
-                         _next     - לאן להעביר את המזמין אחרי השליחה: לדף הסיום שלנו.
-                                     חייבת להיות כתובת מלאה (עם https://), כי הדפדפן חוזר מאתר אחר.
-                         _template - "table": הפרטים יגיעו במייל כטבלה מסודרת.
-                         _captcha  - false: בלי מסך "אני לא רובוט" באמצע, המזמין עובר ישר לדף הסיום. -->
-                    <input type="hidden" name="_subject" value="הזמנת ציור חדשה מהאתר בראשית">
-                    <input type="hidden" name="_next" value="https://noaepshtein.github.io/Bereshit/pages/success.html">
-                    <input type="hidden" name="_template" value="table">
-                    <input type="hidden" name="_captcha" value="false">
+                         Web3Forms מזהה את השמות האלה כהוראות, ולא כחלק מההזמנה:
+                         access_key - "מפתח הגישה": אומר ל-Web3Forms לאיזה מייל לשלוח.
+                                      הוא לא סוד - מותר שיופיע בקוד של הדף, ככה השירות בנוי.
+                         subject    - נושא המייל שיגיע.
+                         from_name  - השם שיופיע כשולח המייל.
+                         redirect   - לאן להעביר את המזמין אחרי השליחה: לדף הסיום שלנו.
+                                      חייבת להיות כתובת מלאה (עם https://), כי הדפדפן חוזר מאתר אחר.
+                                      (כש-order.js פועל הוא שולח ברקע ועובר לדף הסיום בעצמו) -->
+                    <input type="hidden" name="access_key" value="9801ae75-830f-428c-b251-6d5d8f85293b">
+                    <input type="hidden" name="subject" value="הזמנת ציור חדשה מהאתר בראשית">
+                    <input type="hidden" name="from_name" value="אתר בראשית">
+                    <input type="hidden" name="redirect" value="https://noaepshtein.github.io/Bereshit/pages/success.html">
 
-                    <!-- מלכודת לרובוטים (honeypot): שדה טקסט שמוסתר מבני אדם (class="honey", display: none ב-order.css).
-                         אדם לא רואה אותו ולא ממלא, אבל רובוט שממלא כל שדה כן ממלא אותו -
-                         ואז FormSubmit מבין שזה ספאם ולא שולח את המייל.
-                         tabindex="-1": מקש Tab מדלג עליו. autocomplete="off": הדפדפן לא ממלא אותו אוטומטית -->
-                    <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+                    <!-- מלכודת לרובוטים (honeypot): תיבת סימון שמוסתרת מבני אדם (class="honey", display: none ב-order.css).
+                         אדם לא רואה אותה ולא מסמן, אבל רובוט שממלא כל שדה כן מסמן אותה -
+                         ואז Web3Forms מבין שזה ספאם ולא שולח את המייל. השם botcheck הוא השם ש-Web3Forms מחפש.
+                         tabindex="-1": מקש Tab מדלג עליה. aria-hidden: קורא מסך מתעלם ממנה -->
+                    <input type="checkbox" name="botcheck" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 
                     <!-- ===== 1. פרטים אישיים =====
                          fieldset: מקבץ שדות שקשורים זה לזה. legend: הכותרת של הקבוצה -->
@@ -177,7 +178,7 @@
                                    [^@\s]+ - שם השרת (gmail)
                                    \.      - נקודה (הלוכסן אומר "נקודה ממש", לא "כל תו")
                                    [^@\s]+ - הסיומת (com)
-                                 name="email" נשאר באנגלית בכוונה: FormSubmit מזהה שדה בשם הזה,
+                                 name="email" נשאר באנגלית בכוונה: Web3Forms מזהה שדה בשם הזה,
                                  וכשלוחצים "השב" על המייל שמגיע - התשובה הולכת ישר למזמין -->
                             <input type="email" id="email" name="email" required
                                    pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
@@ -381,23 +382,6 @@
                     <!-- ===== 4. הערות ===== -->
                     <fieldset>
                         <legend>הערות</legend>
-
-                        <div class="field">
-                            <label for="reference">תמונת השראה</label>
-                            <!-- type="file": כפתור לבחירת קובץ מהמחשב.
-                                 accept="image/*": חלון הבחירה מציג רק קבצי תמונה (כל סוג תמונה).
-                                 בזכות method="post" ו-enctype="multipart/form-data" בתגית form,
-                                 התמונה עצמה מצורפת למייל (ולא רק שם הקובץ). -->
-                            <input type="file" id="reference" name="תמונת השראה" accept="image/*">
-                            <!-- תצוגה מקדימה: מוסתרת (hidden) עד שבוחרים תמונה. order.js מכניס את התמונה
-                                 ל-img ואת שם הקובץ וגודלו ל-span. button type="button" - כפתור רגיל,
-                                 שלא שולח את הטופס (ברירת המחדל של button בתוך form היא submit) -->
-                            <div class="preview" hidden>
-                                <img alt="תצוגה מקדימה של תמונת ההשראה">
-                                <span class="preview-name"></span>
-                                <button type="button" class="preview-remove">הסרה</button>
-                            </div>
-                        </div>
 
                         <div class="field">
                             <label for="notes">ספרו לנו על הציור</label>

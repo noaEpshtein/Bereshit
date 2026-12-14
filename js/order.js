@@ -1,12 +1,11 @@
 /* ===== order.js - ה-JavaScript של דף ההזמנה (order.html) =====
-   הטופס עובד גם בלי הקובץ הזה: הוא נשלח רגיל ל-FormSubmit, ומשם המזמין עובר לדף הסיום.
+   הטופס עובד גם בלי הקובץ הזה: הוא נשלח רגיל ל-Web3Forms, ומשם המזמין עובר לדף הסיום.
    הקובץ רק מוסיף שיפורים מעל זה (קוראים לזה "שיפור הדרגתי" - progressive enhancement):
    1. תאריך מינימלי שמתעדכן לבד: לפחות שבועיים מהיום.
    2. מונה תווים חי בשדה "ספרו לנו על הציור".
-   3. תצוגה מקדימה של תמונת ההשראה שנבחרה, עם כפתור הסרה.
+   3. שמירת סיכום ההזמנה, כדי שדף הסיום יוכל להציג אותו.
    4. שליחה ברקע (בלי לעזוב את הדף): אם משהו נכשל, מופיעה הודעה והפרטים נשארים בטופס.
-   5. שמירת סיכום ההזמנה, כדי שדף הסיום יוכל להציג אותו.
-   6. שמירת טיוטה: מה שהוקלד נשמר בדפדפן, וחוזר אם יוצאים מהדף בטעות וחוזרים אליו.
+   5. שמירת טיוטה: מה שהוקלד נשמר בדפדפן, וחוזר אם יוצאים מהדף בטעות וחוזרים אליו.
 
    הקובץ נטען ב-<head> עם defer: הדפדפן מוריד אותו במקביל לדף,
    ומריץ אותו רק אחרי שכל ה-HTML נקרא. לכן כל האלמנטים כבר קיימים כשהקוד רץ. */
@@ -20,19 +19,15 @@ const dateInput = document.querySelector('#date');
 const dateHint = document.querySelector('.date-hint');
 const notes = document.querySelector('#notes');
 const counter = document.querySelector('.counter');
-const fileInput = document.querySelector('#reference');
-const preview = document.querySelector('.preview');
-const previewImg = preview.querySelector('img');
-const previewName = preview.querySelector('.preview-name');
-const previewRemove = preview.querySelector('.preview-remove');
 const submitButton = form.querySelector('button[type="submit"]');
 const statusBox = document.querySelector('.form-status');
 
 /* קבועים: מספרים שמופיעים בכמה מקומות בקוד. אם רוצים לשנות - משנים רק כאן */
 const MIN_DAYS = 14;                      // כמה ימים מהיום לפחות עד התאריך שבוחרים
 const MAX_CHARS = 500;                    // חייב להיות זהה ל-maxlength של ה-textarea
-const MAX_FILE_MB = 10;                   // הגודל המרבי של קובץ מצורף ב-FormSubmit
 const STORAGE_KEY = 'bereshit-order';     // השם שתחתיו נשמר הסיכום (גם success.js משתמש בו)
+/* שמות השדות הנסתרים: הוראות ל-Web3Forms, לא חלק מההזמנה. לא מופיעים בסיכום ובטיוטה */
+const SETTINGS_FIELDS = ['access_key', 'subject', 'from_name', 'redirect', 'botcheck'];
 const DRAFT_KEY = 'bereshit-draft';       // השם שתחתיו נשמרת הטיוטה
 const DRAFT_DAYS = 7;                     // אחרי כמה ימים טיוטה ישנה כבר לא משוחזרת
 const SLOW_MS = 5000;                     // אחרי כמה זמן (באלפיות שנייה) מופיעה הודעת "עוד רגע"
@@ -81,79 +76,19 @@ notes.addEventListener('input', updateCounter);
 updateCounter();
 
 
-/* ===== 3. תצוגה מקדימה של תמונת ההשראה ===== */
-
-/* URL.createObjectURL(קובץ) - יוצר כתובת זמנית לקובץ שבמחשב של המשתמש,
-   כך שאפשר להציג אותו ב-<img> בלי להעלות אותו לשום מקום.
-   previewUrl שומר את הכתובת, כדי לשחרר אותה (revokeObjectURL) כשהיא כבר לא צריכה */
-let previewUrl = null;
-
-function clearPreview() {
-    if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-        previewUrl = null;
-    }
-    preview.hidden = true;
-    previewImg.removeAttribute('src');
-    fileInput.setCustomValidity('');
-}
-
-/* formatSize: גודל קובץ בצורה קריאה. מתחת למגה-בייט - בקילובייטים (KB), אחרת במגה-בייטים (MB).
-   Math.round - עיגול למספר שלם. toFixed(1) - ספרה אחת אחרי הנקודה */
-function formatSize(bytes) {
-    if (bytes < 1024 * 1024) {
-        return `${Math.max(1, Math.round(bytes / 1024))}KB`;
-    }
-    return `${(bytes / (1024 * 1024)).toFixed(1)}MB`;
-}
-
-/* fileInput.files - רשימת הקבצים שנבחרו. [0] - הראשון (כאן אפשר לבחור רק אחד) */
-fileInput.addEventListener('change', () => {
-    clearPreview();
-    const file = fileInput.files[0];
-    if (!file) {
-        return;
-    }
-
-    /* file.size הוא בבתים (bytes). 1024 * 1024 בתים = מגה-בייט אחד.
-       setCustomValidity(הודעה) - הופך את השדה ל"לא תקין" עם ההודעה שלנו.
-       כך הדפדפן לא ישלח את הטופס, ויציג את ההודעה ליד השדה, כמו בבדיקות של HTML.
-       reportValidity() - מציג את ההודעה מיד, בלי לחכות ללחיצה על שליחה */
-    const sizeMb = file.size / (1024 * 1024);
-    if (sizeMb > MAX_FILE_MB) {
-        fileInput.setCustomValidity(`הקובץ גדול מדי (${sizeMb.toFixed(1)}MB). אפשר לצרף עד ${MAX_FILE_MB}MB.`);
-        fileInput.reportValidity();
-        return;
-    }
-
-    previewUrl = URL.createObjectURL(file);
-    previewImg.src = previewUrl;
-    previewName.textContent = `${file.name} · ${formatSize(file.size)}`;
-    preview.hidden = false;
-});
-
-/* כפתור "הסרה": מרוקן את שדה הקובץ ומסתיר את התצוגה המקדימה */
-previewRemove.addEventListener('click', () => {
-    fileInput.value = '';
-    clearPreview();
-    fileInput.focus();
-});
-
-
 /* ===== כפתור "ניקוי הטופס" =====
    אירוע reset קורה לפני שהדפדפן מרוקן את השדות, ולכן setTimeout(..., 0) מחכה
-   רגע אחד עד שהניקוי נגמר, ורק אז מעדכן את המונה ומסתיר את התצוגה המקדימה */
+   רגע אחד עד שהניקוי נגמר, ורק אז מעדכן את המונה ומוחק את ההודעה והטיוטה */
 form.addEventListener('reset', () => {
     setTimeout(() => {
         updateCounter();
-        clearPreview();
         showStatus('');
         clearDraft();
     }, 0);
 });
 
 
-/* ===== 4. סיכום ההזמנה, בשביל דף הסיום ===== */
+/* ===== 3. סיכום ההזמנה, בשביל דף הסיום ===== */
 
 /* buildSummary: עוברת על כל הפרטים שבטופס ובונה רשימה של שורות [כותרת, ערך].
    FormData(form) - אוסף את כל השדות שיש להם name, בדיוק כמו שהם נשלחים.
@@ -163,15 +98,9 @@ function buildSummary(data) {
     const customColors = [];
 
     for (const [name, value] of data.entries()) {
-        /* דילוג על: הגדרות FormSubmit (מתחילות ב-_), תיבת האישור, ושדות ריקים */
-        if (name.startsWith('_') || name === 'אישור תנאים' || value === '') {
-            continue;
-        }
-        /* value instanceof File - השדה הוא קובץ. בסיכום מספיק שם הקובץ, אם נבחר בכלל */
-        if (value instanceof File) {
-            if (value.name) {
-                rows.push([name, value.name]);
-            }
+        /* דילוג על: הגדרות Web3Forms (השדות הנסתרים), תיבת האישור, ושדות ריקים.
+           includes - בודק אם השם נמצא ברשימה */
+        if (SETTINGS_FIELDS.includes(name) || name === 'אישור תנאים' || value === '') {
             continue;
         }
         /* ארבעת הצבעים נשמרים בנפרד, ונכנסים לסיכום רק אם בחרו "אחר..." בפלטה */
@@ -192,7 +121,7 @@ function buildSummary(data) {
             rows.push([name, value, customColors]);   // שורה עם מקום לדוגמאות הצבע
             continue;
         }
-        /* שדה האימייל נקרא email (בשביל FormSubmit), אבל בסיכום כותבים "אימייל" */
+        /* שדה האימייל נקרא email (בשביל Web3Forms), אבל בסיכום כותבים "אימייל" */
         rows.push([name === 'email' ? 'אימייל' : name, value]);
     }
     return rows;
@@ -211,7 +140,7 @@ function saveSummary(rows) {
 }
 
 
-/* ===== 5. שליחה ברקע ===== */
+/* ===== 4. שליחה ברקע ===== */
 
 /* showStatus: כותבת הודעה מתחת לכפתורים. type קובע את הצבע (ב-order.css):
    'error' - אדום, 'info' - רגיל. טקסט ריק מסתיר את ההודעה (:empty ב-CSS).
@@ -221,45 +150,46 @@ function showStatus(message, type = 'info') {
     statusBox.dataset.type = type;
 }
 
-/* כתובת השליחה ברקע של FormSubmit: אותה כתובת כמו ב-action, עם ajax/ באמצע.
+/* כתובת השליחה: אותה כתובת כמו ב-action של הטופס.
    form.getAttribute('action') - הכתובת כמו שהיא כתובה ב-HTML */
-const ajaxUrl = form.getAttribute('action').replace('formsubmit.co/', 'formsubmit.co/ajax/');
+const sendUrl = form.getAttribute('action');
 
 /* אירוע submit קורה רק אחרי שהדפדפן בדק את כל השדות (required, pattern...) ומצא שהכול תקין.
    async - הפונקציה יכולה "לחכות" (await) לתשובה מהשרת בלי לתקוע את הדף */
 form.addEventListener('submit', async (event) => {
     const data = new FormData(form);
 
-    /* מלכודת הרובוטים: אם השדה הנסתר מלא - זה רובוט. לא שולחים כלום */
-    if (data.get('_honey')) {
+    /* מלכודת הרובוטים: אם תיבת botcheck הנסתרת מסומנת - זה רובוט. לא שולחים כלום */
+    if (data.get('botcheck')) {
         event.preventDefault();
         return;
     }
 
     saveSummary(buildSummary(data));
 
-    /* כשמצורפת תמונה - שולחים בדרך הרגילה (בלי preventDefault), כי השליחה ברקע של
-       FormSubmit לא מתועדת עם קבצים. הדפדפן עובר ל-FormSubmit, ומשם לדף הסיום (_next) */
-    if (fileInput.files.length > 0) {
-        clearDraft();   // עוזבים את הדף לשליחה - הטיוטה כבר לא צריכה
-        return;
-    }
-
     /* preventDefault() - עוצר את השליחה הרגילה (המעבר לדף אחר). מכאן אנחנו שולחים בעצמנו */
     event.preventDefault();
 
     /* Object.fromEntries - הופך את FormData לאובייקט רגיל { "שם מלא": "...", ... }.
-       מוחקים את שדה הקובץ (ריק) ואת _next (רלוונטי רק לשליחה רגילה) */
+       מוחקים את redirect: הוא רלוונטי רק לשליחה רגילה. כאן אנחנו עוברים לדף הסיום בעצמנו */
     const payload = Object.fromEntries(data.entries());
-    delete payload['תמונת השראה'];
-    delete payload._next;
+    delete payload.redirect;
+
+    /* ארבעת בוחרי הצבעים תמיד מלאים (יש להם ערך התחלתי), ולכן הם נשלחים גם כשלא בחרו "אחר...".
+       כדי שהמייל לא יתמלא בצבעים שאף אחד לא בחר - מוחקים אותם, אלא אם נבחרה הפלטה "צבעים משלי".
+       for (let i = 1; i <= 4; i++) - לולאה שרצה ארבע פעמים, עם i = 1, 2, 3, 4 */
+    if (payload['פלטת צבעים'] !== 'צבעים משלי') {
+        for (let i = 1; i <= 4; i++) {
+            delete payload[`צבע ${i}`];
+        }
+    }
 
     /* בזמן השליחה: הכפתור מושבת (disabled), כדי שלא ישלחו פעמיים בטעות */
     submitButton.disabled = true;
     submitButton.textContent = 'שולח...';
     showStatus('');
 
-    /* FormSubmit לפעמים עונה לאט (גם 15 שניות). setTimeout - מריץ פונקציה פעם אחת אחרי זמן מסוים:
+    /* לפעמים השרת עונה לאט. setTimeout - מריץ פונקציה פעם אחת אחרי זמן מסוים:
        אם אחרי 5 שניות עוד אין תשובה, מופיעה הודעה שהכול בסדר ושצריך עוד רגע.
        slowTimer שומר את ה"טיימר", כדי לבטל אותו (clearTimeout) כשהתשובה מגיעה */
     const slowTimer = setTimeout(() => {
@@ -268,8 +198,8 @@ form.addEventListener('submit', async (event) => {
 
     try {
         /* fetch - שולח בקשה לשרת ומחזיר את התשובה. await - מחכה לתשובה.
-           headers: אומרים ל-FormSubmit שאנחנו שולחים JSON ורוצים לקבל JSON בחזרה */
-        const response = await fetch(ajaxUrl, {
+           headers: אומרים ל-Web3Forms שאנחנו שולחים JSON ורוצים לקבל JSON בחזרה */
+        const response = await fetch(sendUrl, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -283,21 +213,15 @@ form.addEventListener('submit', async (event) => {
         const result = await response.json();
         clearTimeout(slowTimer);
 
-        /* FormSubmit מחזיר success: "true" כשהמייל נשלח. String(...) - כי לפעמים זה
-           מגיע כטקסט "true" ולפעמים כ-true, וכך שני המקרים נבדקים אותו דבר */
+        /* Web3Forms מחזיר success: true כשהמייל נשלח. String(...) - כך גם true וגם "true"
+           נבדקים אותו דבר */
         if (response.ok && String(result.success) === 'true') {
             clearDraft();
             window.location.href = 'success.html';
             return;
         }
 
-        /* הטופס עוד לא הופעל: FormSubmit מחכה ללחיצה על הקישור במייל ההפעלה */
-        const message = String(result.message || '');
-        if (message.toLowerCase().includes('activat')) {
-            showStatus('הטופס עוד לא הופעל: צריך ללחוץ על "Activate Form" במייל שנשלח מ-FormSubmit, ואז לשלוח שוב.', 'error');
-        } else {
-            showStatus('ההזמנה לא נשלחה. נסו שוב בעוד רגע, או כתבו לנו במייל (בדף האודות).', 'error');
-        }
+        showStatus('ההזמנה לא נשלחה. נסו שוב בעוד רגע, או כתבו לנו במייל (בדף האודות).', 'error');
     } catch (error) {
         /* catch - נכנסים לכאן אם אין אינטרנט, אם השרת לא ענה בזמן, או שהתשובה לא הייתה JSON.
            error.name - סוג השגיאה. TimeoutError - עברו 45 שניות בלי תשובה */
@@ -315,11 +239,11 @@ form.addEventListener('submit', async (event) => {
 });
 
 
-/* ===== 6. טיוטה: שמירה ושחזור של מה שהוקלד =====
+/* ===== 5. טיוטה: שמירה ושחזור של מה שהוקלד =====
    localStorage - "מחסן" בדפדפן שנשאר גם אחרי שסוגרים את הלשונית ואת הדפדפן
    (בשונה מ-sessionStorage, שנמחק כשסוגרים את הלשונית).
    הטיוטה נשמרת בכל שינוי בטופס, ונמחקת כשההזמנה נשלחת או כשלוחצים "ניקוי הטופס".
-   לא נשמרים: הקובץ (אי אפשר לשמור קובץ ב-localStorage), שדות נסתרים, ותיבת האישור.
+   לא נשמרים: השדות הנסתרים ותיבת האישור.
    כל הקריאות ל-localStorage עטופות ב-try / catch, כי יש דפדפנים שחוסמים אותו */
 
 /* draftFields: כל השדות שנכנסים לטיוטה. form.elements - כל השדות של הטופס.
@@ -327,8 +251,7 @@ form.addEventListener('submit', async (event) => {
 function draftFields() {
     return [...form.elements].filter((field) =>
         field.name &&
-        !field.name.startsWith('_') &&
-        field.type !== 'file' &&
+        !SETTINGS_FIELDS.includes(field.name) &&
         field.type !== 'hidden' &&
         field.type !== 'checkbox'
     );

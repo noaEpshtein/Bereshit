@@ -303,9 +303,9 @@
 }
 
 /* ===== מלכודת הרובוטים (honeypot) =====
-   הסלקטור: .honey - סלקטור מחלקה: כל אלמנט עם class="honey" (השדה הנסתר _honey בטופס).
+   הסלקטור: .honey - סלקטור מחלקה: כל אלמנט עם class="honey" (תיבת הסימון botcheck בטופס).
    display: none - השדה לא מוצג בכלל, ולכן אדם לא ימלא אותו. רק רובוט שממלא כל שדה בקוד ימלא,
-   ואז FormSubmit יזהה שזה ספאם */
+   ואז Web3Forms יזהה שזה ספאם */
 .honey {
     display: none;
 }
@@ -320,60 +320,6 @@
 .counter.near-limit {
     color: var(--accent);
     font-weight: 700;
-}
-
-/* ----- תצוגה מקדימה של תמונת ההשראה -----
-   הסלקטור: .preview - המסגרת שמופיעה אחרי שבוחרים תמונה.
-   flex בשורה: תמונה קטנה, שם הקובץ, וכפתור ההסרה. align-items: center - כולם באמצע הגובה */
-.preview {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 10px;
-    padding: 8px;
-    background-color: var(--white);
-    border: var(--thin);
-    border-radius: var(--hand-2);
-}
-
-/* הסלקטור: .preview[hidden] - סלקטור מאפיין: .preview שיש לו את המאפיין hidden.
-   צריך אותו כי display: flex שלמעלה "מנצח" את ההסתרה הרגילה של hidden */
-.preview[hidden] {
-    display: none;
-}
-
-/* הסלקטור: .preview img - תמונה בתוך .preview.
-   object-fit: cover - התמונה ממלאת את הריבוע בלי להימתח (חותכת את מה שעודף) */
-.preview img {
-    width: 70px;
-    height: 70px;
-    object-fit: cover;
-    border: var(--thin);
-    border-radius: 6px;
-}
-
-/* הסלקטור: .preview-name - שם הקובץ. flex: 1 - תופס את כל המקום הפנוי, ודוחף את הכפתור לקצה.
-   overflow-wrap: anywhere - שם קובץ ארוך בלי רווחים נשבר לשורות ולא יוצא מהמסגרת */
-.preview-name {
-    flex: 1;
-    font-size: 0.9rem;
-    overflow-wrap: anywhere;
-}
-
-/* הסלקטור: .preview-remove - כפתור ההסרה. קטן ופשוט יותר מ-.btn הגדול */
-.preview-remove {
-    padding: 4px 12px;
-    font-family: var(--font-text);
-    font-size: 0.9rem;
-    color: var(--ink);
-    background-color: var(--pink);
-    border: var(--thin);
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-.preview-remove:hover {
-    background-color: var(--yellow);
 }
 
 /* ----- כפתור השליחה בזמן שליחה -----
